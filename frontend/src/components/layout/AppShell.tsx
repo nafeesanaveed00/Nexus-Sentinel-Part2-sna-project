@@ -94,9 +94,9 @@ export const NAV_ITEMS: NavItem[] = [
 const SECTIONS: Section[] = ["Command Center", "Threat Operations", "Infrastructure", "Zero Trust", "Directory (Part 1)", "Governance"];
 
 const THREAT_STYLE: Record<string, string> = {
-  critical: "border-rose-400/60 bg-rose-500/15 text-rose-200 shadow-glow-coral",
+  critical: "border-rose-400/60 bg-rose-500/15 text-rose-300 shadow-glow-coral",
   elevated: "border-orange-400/50 bg-orange-500/10 text-orange-200",
-  guarded: "border-amber-400/40 bg-amber-400/10 text-amber-200",
+  guarded: "border-amber-400/40 bg-amber-400/10 text-amber-300",
   low: "border-lime-400/40 bg-lime-400/10 text-lime-200",
 };
 
@@ -222,7 +222,7 @@ export const AppShell: React.FC = () => {
                           {count > 0 && (
                             <span
                               className={cn(
-                                "ml-auto rounded-full bg-rose-500/20 px-1.5 text-[10px] font-bold text-rose-200 ring-1 ring-rose-400/40",
+                                "ml-auto rounded-full bg-rose-500/20 px-1.5 text-[10px] font-bold text-rose-300 ring-1 ring-rose-400/40",
                                 c && "absolute right-1 top-0.5 ml-0"
                               )}
                             >
@@ -243,7 +243,7 @@ export const AppShell: React.FC = () => {
             to="/settings"
             className={cn(
               "flex items-center gap-2.5 rounded-xl border px-3 py-2 text-xs transition",
-              directoryMode === "live" ? "border-lime-400/30 bg-lime-400/5 text-lime-200" : "border-amber-400/30 bg-amber-400/5 text-amber-200",
+              directoryMode === "live" ? "border-lime-400/30 bg-lime-400/5 text-lime-200" : "border-amber-400/30 bg-amber-400/5 text-amber-300",
               c && "justify-center px-0"
             )}
           >

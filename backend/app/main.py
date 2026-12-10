@@ -46,8 +46,10 @@ async def _monitor_loop() -> None:
     """Background network health polling (real probes for live devices)."""
     from app.services.netmon import poll_devices
 
+    first = True
     while True:
-        await asyncio.sleep(MONITOR_INTERVAL)
+        await asyncio.sleep(3 if first else MONITOR_INTERVAL)
+        first = False
         db = SessionLocal()
         try:
             await asyncio.to_thread(poll_devices, db)

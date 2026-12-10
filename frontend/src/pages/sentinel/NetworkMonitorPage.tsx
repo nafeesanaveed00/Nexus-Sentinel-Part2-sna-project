@@ -66,7 +66,7 @@ export const NetworkMonitorPage: React.FC = () => {
           ) : undefined}>
           {sel ? (
             <>
-              {sel.last_error && <div className="mb-3 rounded-lg border border-rose-400/30 bg-rose-500/10 px-3 py-2 font-mono text-[11px] text-rose-200">{sel.last_error}</div>}
+              {sel.last_error && <div className="mb-3 rounded-lg border border-rose-400/30 bg-rose-500/10 px-3 py-2 font-mono text-[11px] text-rose-300">{sel.last_error}</div>}
               <div className="h-56">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={(hist?.items || []).map((h) => ({ ...h, t: h.t.slice(11, 16) }))} margin={{ left: -16, right: 8, top: 8 }}>

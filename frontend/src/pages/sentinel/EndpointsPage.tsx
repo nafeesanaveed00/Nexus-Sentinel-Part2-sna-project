@@ -8,7 +8,7 @@ import type { EndpointT } from "@/types/sentinel";
 
 const Flag: React.FC<{ ok: boolean | null; label: string; icon: React.FC<{ className?: string }> }> = ({ ok, label, icon: Icon }) => (
   <div className={cn("flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] ring-1 ring-inset",
-    ok === null ? "text-slate-400 ring-slate-200" : ok ? "bg-lime-400/5 text-lime-200 ring-lime-400/25" : "bg-rose-500/10 text-rose-200 ring-rose-400/35")}>
+    ok === null ? "text-slate-400 ring-slate-200" : ok ? "bg-lime-400/5 text-lime-200 ring-lime-400/25" : "bg-rose-500/10 text-rose-300 ring-rose-400/35")}>
     <Icon className="h-3 w-3" />{label}: {ok === null ? "unknown" : ok ? "yes" : "no"}
   </div>
 );
@@ -66,7 +66,7 @@ export const EndpointsPage: React.FC = () => {
                   </div>
                   <div className="font-mono text-[11px] text-slate-400">{e.ip_address} · {e.os_name} {e.os_version}</div>
                   <div className="mt-1 text-xs text-slate-500">Risk <b className="text-slate-900">{e.risk_score}/100</b> ({e.risk_level}) · reported {formatRelativeTime(e.last_report_at)}</div>
-                  {e.isolated && <span className="mt-1 inline-flex items-center gap-1 rounded-md bg-violet-500/20 px-2 py-0.5 text-[11px] font-bold text-violet-200"><Lock className="h-3 w-3" /> ISOLATED</span>}
+                  {e.isolated && <span className="mt-1 inline-flex items-center gap-1 rounded-md bg-violet-500/20 px-2 py-0.5 text-[11px] font-bold text-violet-300"><Lock className="h-3 w-3" /> ISOLATED</span>}
                   {e.threats_detected > 0 && <div className="mt-1 text-xs font-bold text-rose-300">{e.threats_detected} active threat(s)</div>}
                 </div>
               </div>

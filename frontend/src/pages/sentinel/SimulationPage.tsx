@@ -37,7 +37,7 @@ export const SimulationPage: React.FC = () => {
           }}><Trash2 className="h-3.5 w-3.5" /> Clear simulated data</Button>
         )} />
 
-      <div className="mb-4 rounded-2xl border border-dashed border-violet-400/50 bg-violet-500/10 p-4 text-sm text-violet-100">
+      <div className="mb-4 rounded-2xl border border-dashed border-violet-400/50 bg-violet-500/10 p-4 text-sm text-violet-300">
         <b>Transparency rule:</b> everything produced here is stored with <code className="rounded bg-ink/50 px-1">is_simulated = true</code>, shown with a
         violet <i>SIMULATED</i> tag, excluded from “Live only” views and compliance controls, and footnoted in reports. Simulated incidents can never lock or disable real accounts.
       </div>

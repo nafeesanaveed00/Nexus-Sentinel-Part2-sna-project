@@ -239,3 +239,16 @@ class ComplianceSnapshot(Base):
     failed: Mapped[int] = mapped_column(Integer)
     results_json: Mapped[str] = mapped_column(Text, default="[]")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow_naive, index=True)
+
+
+class ConsoleMFA(Base):
+    """TOTP second factor for console operators (separate from Part 1's AD-user MFA)."""
+
+    __tablename__ = "sentinel_console_mfa"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    admin_id: Mapped[int] = mapped_column(Integer, ForeignKey("admin_users.id", ondelete="CASCADE"), unique=True, index=True)
+    secret_enc: Mapped[str] = mapped_column(Text)
+    enabled: Mapped[bool] = mapped_column(Boolean, default=False)
+    last_counter: Mapped[int] = mapped_column(Integer, default=0)  # replay protection
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow_naive)

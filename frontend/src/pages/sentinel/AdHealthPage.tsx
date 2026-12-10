@@ -22,7 +22,7 @@ export const AdHealthPage: React.FC = () => {
       {loading && !data ? <Loading label="Contacting domain controller…" /> : data && (
         <>
           {data.mode === "sandbox" && (
-            <div className="mb-4 rounded-2xl border border-dashed border-amber-400/50 bg-amber-400/10 p-4 text-sm text-amber-100">
+            <div className="mb-4 rounded-2xl border border-dashed border-amber-400/50 bg-amber-400/10 p-4 text-sm text-amber-300">
               Offline Sandbox mode: results describe the local SQLite sandbox, not a real domain controller. Switch to Live in <Link to="/settings" className="underline">System Settings</Link> to monitor the Samba AD DC.
             </div>
           )}
@@ -58,7 +58,7 @@ export const AdHealthPage: React.FC = () => {
                           <div className="truncate text-xs text-slate-500">{c.detail}</div>
                         </div>
                         <span className={cn("rounded-md px-2 py-0.5 text-[10px] font-bold uppercase",
-                          c.status === "pass" ? "bg-lime-400/10 text-lime-200" : c.status === "warn" ? "bg-amber-400/10 text-amber-200" : "bg-rose-500/15 text-rose-200")}>{c.status}</span>
+                          c.status === "pass" ? "bg-lime-400/10 text-lime-200" : c.status === "warn" ? "bg-amber-400/10 text-amber-300" : "bg-rose-500/15 text-rose-300")}>{c.status}</span>
                       </div>
                     );
                   })}

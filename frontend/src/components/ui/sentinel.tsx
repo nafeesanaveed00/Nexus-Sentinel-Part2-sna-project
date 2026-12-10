@@ -341,7 +341,7 @@ export const Empty: React.FC<{ title: string; hint?: React.ReactNode; icon?: Rea
 );
 
 export const ErrorNote: React.FC<{ error: string | null }> = ({ error }) =>
-  error ? <div className="mb-4 rounded-xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">{error}</div> : null;
+  error ? <div className="mb-4 rounded-xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">{error}</div> : null;
 
 type ToastT = { id: number; text: string; tone: "ok" | "err" };
 let pushToast: ((t: Omit<ToastT, "id">) => void) | null = null;
@@ -369,7 +369,7 @@ export const ToastHost: React.FC = () => {
           key={t.id}
           className={cn(
             "glass pointer-events-auto animate-fade-up rounded-xl px-4 py-3 text-sm",
-            t.tone === "ok" ? "border-lime-400/30 text-lime-200" : "border-rose-400/40 text-rose-200"
+            t.tone === "ok" ? "border-lime-400/30 text-lime-200" : "border-rose-400/40 text-rose-300"
           )}
         >
           {t.text}

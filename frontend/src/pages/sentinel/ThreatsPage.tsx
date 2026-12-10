@@ -137,7 +137,7 @@ export const ThreatsPage: React.FC = () => {
             <div key={r.id} className="rounded-xl border border-slate-200/60 bg-ink/30 p-3">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-semibold text-slate-900">{r.name}</span>
-                <span className="rounded-md bg-violet-500/15 px-1.5 py-0.5 font-mono text-[10px] text-violet-200">{r.mitre}</span>
+                <span className="rounded-md bg-violet-500/15 px-1.5 py-0.5 font-mono text-[10px] text-violet-300">{r.mitre}</span>
               </div>
               <div className="mt-1 text-xs text-slate-500">{r.desc}</div>
               <div className="mt-2 font-mono text-[10px] text-cyan-300/80">{r.id}</div>

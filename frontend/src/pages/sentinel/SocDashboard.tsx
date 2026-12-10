@@ -97,7 +97,7 @@ export const SocDashboard: React.FC = () => {
                 <span className="rounded-lg border border-slate-200 bg-ink/40 px-2 py-1 text-slate-600">
                   Directory: <b className="text-slate-900">{data.directory_mode}</b>
                 </span>
-                <span className="rounded-lg border border-dashed border-violet-400/40 bg-violet-500/10 px-2 py-1 text-violet-200">
+                <span className="rounded-lg border border-dashed border-violet-400/40 bg-violet-500/10 px-2 py-1 text-violet-300">
                   <FlaskConical className="mr-1 inline h-3 w-3" />
                   {data.simulated_ratio}% of events simulated
                 </span>
@@ -182,7 +182,7 @@ export const SocDashboard: React.FC = () => {
             ) : (
               <div className="flex flex-wrap gap-1.5">
                 {data.tactics.map((x) => (
-                  <span key={x.tactic} className="rounded-lg border border-violet-400/30 bg-violet-500/10 px-2 py-1 text-[11px] text-violet-200">
+                  <span key={x.tactic} className="rounded-lg border border-violet-400/30 bg-violet-500/10 px-2 py-1 text-[11px] text-violet-300">
                     {x.tactic} <b className="ml-1 text-slate-900">{x.count}</b>
                   </span>
                 ))}

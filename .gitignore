@@ -30,3 +30,5 @@ Thumbs.db
 # Runtime
 .run/
 logs/
+test-results/
+playwright-report/

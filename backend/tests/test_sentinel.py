@@ -248,3 +248,28 @@ def test_part1_dashboard_still_works(client):
     assert client.get("/api/users").status_code == 200
     assert client.get("/api/network/cisco-lab").status_code == 200
 
+
+
+def test_console_mfa_flow(client):
+    import time
+
+    from app.services.mfa_service import _totp_at
+
+    setup = client.post("/api/auth/mfa/setup").json()
+    secret = setup["secret"]
+    assert setup["otpauth_uri"].startswith("otpauth://totp/")
+    assert client.post("/api/auth/mfa/enable", json={"code": "000000"}).status_code == 400
+    code = _totp_at(secret, int(time.time()) // 30)
+    assert client.post("/api/auth/mfa/enable", json={"code": code}).status_code == 200
+
+    r = _login(client, "sentinel", ADMIN["password"], ip="10.1.1.1")
+    assert r.status_code == 401 and r.json()["detail"].startswith("MFA_REQUIRED")
+    # The code used for enrolment cannot be replayed
+    c = TestClient(app, client=("10.1.1.1", 1))
+    assert c.post("/api/auth/login", json={"username": "sentinel", "password": ADMIN["password"], "totp_code": code}).status_code == 401
+    for lk in client.get("/api/sentinel/lockouts").json()["items"]:  # accumulated failures may have locked the account
+        if lk["active"]:
+            client.post(f"/api/sentinel/lockouts/{lk['id']}/clear")
+    nxt = _totp_at(secret, int(time.time()) // 30 + 1)
+    assert c.post("/api/auth/login", json={"username": "sentinel", "password": ADMIN["password"], "totp_code": nxt}).status_code == 200
+    assert client.post("/api/auth/mfa/disable", json={"password": ADMIN["password"]}).status_code == 200

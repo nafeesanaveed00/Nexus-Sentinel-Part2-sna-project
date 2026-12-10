@@ -182,7 +182,7 @@ const IncidentDrawer: React.FC<{ id: number; onClose: () => void }> = ({ id, onC
           <span className="rounded-lg bg-slate-100/60 px-2 py-0.5 text-xs text-slate-600">{inc.category.replace("_", " ")}</span>
         </div>
         {inc.is_simulated && (
-          <div className="rounded-xl border border-dashed border-violet-400/40 bg-violet-500/10 p-3 text-xs text-violet-200">
+          <div className="rounded-xl border border-dashed border-violet-400/40 bg-violet-500/10 p-3 text-xs text-violet-300">
             This incident was produced by the Attack Simulation Lab. Account-affecting response actions run as dry runs and never touch real accounts.
           </div>
         )}

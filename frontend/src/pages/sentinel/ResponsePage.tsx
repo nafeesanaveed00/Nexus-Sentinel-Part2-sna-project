@@ -110,7 +110,7 @@ export const ResponsePage: React.FC = () => {
             <tbody className="divide-y divide-slate-200/40">
               {blocks!.items.map((b) => (
                 <tr key={b.id}>
-                  <td className="px-5 py-2 font-mono text-rose-200">{b.ip_address} {b.is_simulated && <DataOriginBadge simulated compact className="ml-1" />}</td>
+                  <td className="px-5 py-2 font-mono text-rose-300">{b.ip_address} {b.is_simulated && <DataOriginBadge simulated compact className="ml-1" />}</td>
                   <td className="max-w-xs truncate text-xs text-slate-600">{b.reason}</td>
                   <td className="text-xs text-slate-500">{b.created_by}</td>
                   <td className="text-xs text-slate-500">{formatDateTime(b.created_at)}</td>

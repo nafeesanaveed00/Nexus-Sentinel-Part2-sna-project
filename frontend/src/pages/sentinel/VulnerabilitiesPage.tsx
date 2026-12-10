@@ -82,7 +82,7 @@ export const VulnerabilitiesPage: React.FC = () => {
           <div className="mt-2 space-y-1.5">
             {(data?.scans || []).slice(0, 5).map((s) => (
               <div key={s.id} className="flex items-center gap-2 text-xs">
-                <span className="rounded bg-violet-500/15 px-1.5 py-0.5 font-mono text-[10px] text-violet-200">{s.scan_type}</span>
+                <span className="rounded bg-violet-500/15 px-1.5 py-0.5 font-mono text-[10px] text-violet-300">{s.scan_type}</span>
                 <span className="font-mono text-slate-700">{s.target}</span>
                 <span className="truncate text-slate-500">{s.summary}</span>
                 <span className="ml-auto shrink-0 text-slate-400">{formatRelativeTime(s.created_at)}</span>

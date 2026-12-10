@@ -24,6 +24,7 @@ export const AccessControlPage: React.FC = () => {
         actions={can("rbac:manage") && <Button size="sm" onClick={() => setCreateOpen(true)}><Plus className="h-3.5 w-3.5" /> New operator</Button>} />
       <ErrorNote error={error} />
 
+      <MfaPanel />
       <Panel className="mb-4" title="You" subtitle={`${admin?.full_name} · ${admin?.role}`}>
         <div className="flex flex-wrap gap-1.5">
           {permissions.length === 0 ? <span className="text-xs text-slate-500">Read-only access</span> :
@@ -77,7 +78,7 @@ export const AccessControlPage: React.FC = () => {
                       <button disabled={o.id === admin?.id}
                         onClick={async () => { await runAction(() => postJson(`/api/sentinel/operators/${o.id}`, { is_active: !o.is_active }, "PATCH"), o.is_active ? "Operator disabled." : "Operator enabled."); reload(true); }}
                         className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset disabled:cursor-not-allowed",
-                          o.is_active ? "bg-lime-400/10 text-lime-200 ring-lime-400/30" : "bg-rose-500/10 text-rose-200 ring-rose-400/30")}>
+                          o.is_active ? "bg-lime-400/10 text-lime-200 ring-lime-400/30" : "bg-rose-500/10 text-rose-300 ring-rose-400/30")}>
                         {o.is_active ? "active" : "disabled"}
                       </button>
                     </td>
@@ -129,5 +130,35 @@ const ResetPassword: React.FC<{ op: Operator | null; onClose: () => void }> = ({
         <Button disabled={pw.length < 10} onClick={async () => { const r = await runAction(() => postJson(`/api/sentinel/operators/${op!.id}`, { password: pw }, "PATCH"), "Password reset."); if (r) { setPw(""); onClose(); } }}>Reset</Button>
       </div>
     </Modal>
+  );
+};
+
+const MfaPanel: React.FC = () => {
+  const { data, reload } = useApi<{ enabled: boolean }>("/api/auth/mfa/status");
+  const [setup, setSetup] = useState<{ secret: string; otpauth_uri: string } | null>(null);
+  const [code, setCode] = useState("");
+  const [pw, setPw] = useState("");
+  return (
+    <Panel className="mb-4" title="Two-factor authentication (console)" subtitle="TOTP (RFC 6238) for your operator account. Works with Google Authenticator, Microsoft Authenticator, Aegis, 1Password.">
+      {!data ? <Loading /> : data.enabled ? (
+        <div className="flex flex-col gap-2 md:flex-row md:items-center">
+          <span className="rounded-full bg-lime-400/10 px-2.5 py-1 text-xs font-semibold text-lime-300 ring-1 ring-lime-400/30">MFA enabled</span>
+          <Input type="password" placeholder="Password to disable" value={pw} onChange={(e) => setPw(e.target.value)} className="md:max-w-xs" />
+          <Button size="sm" variant="outline" disabled={!pw} onClick={async () => { const r = await runAction(() => postJson("/api/auth/mfa/disable", { password: pw }), "MFA disabled."); if (r) { setPw(""); reload(true); } }}>Disable</Button>
+        </div>
+      ) : setup ? (
+        <div className="space-y-3">
+          <div className="text-sm text-slate-700">Add this key to your authenticator app (manual entry, time-based), then enter the current code.</div>
+          <code className="block break-all rounded-xl bg-slate-950 px-3 py-2 font-mono text-sm tracking-wider text-lime-300">{setup.secret.match(/.{1,4}/g)?.join(" ")}</code>
+          <div className="break-all font-mono text-[10px] text-slate-400">{setup.otpauth_uri}</div>
+          <div className="flex gap-2">
+            <Input value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="123456" className="max-w-[160px] text-center font-mono tracking-[0.3em]" />
+            <Button size="sm" disabled={code.length !== 6} onClick={async () => { const r = await runAction(() => postJson("/api/auth/mfa/enable", { code }), "MFA enabled - you will be asked for a code at sign-in."); if (r) { setSetup(null); setCode(""); reload(true); } }}>Verify & enable</Button>
+          </div>
+        </div>
+      ) : (
+        <Button size="sm" variant="violet" onClick={async () => { const r = await runAction(() => postJson<{ secret: string; otpauth_uri: string }>("/api/auth/mfa/setup")); if (r) setSetup(r); }}><KeyRound className="h-3.5 w-3.5" /> Set up MFA</Button>
+      )}
+    </Panel>
   );
 };

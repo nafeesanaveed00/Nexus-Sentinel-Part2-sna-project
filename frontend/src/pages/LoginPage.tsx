@@ -89,6 +89,8 @@ export const LoginPage: React.FC = () => {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [mfaNeeded, setMfaNeeded] = useState(false);
+  const [totp, setTotp] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -112,12 +114,17 @@ export const LoginPage: React.FC = () => {
     setSubmitting(true);
     try {
       const endpoint = isSetup ? "/api/auth/setup" : "/api/auth/login";
-      const body = isSetup ? { username: username.trim(), full_name: fullName.trim(), email: email.trim(), password } : { username: username.trim(), password };
+      const body = isSetup ? { username: username.trim(), full_name: fullName.trim(), email: email.trim(), password } : { username: username.trim(), password, ...(mfaNeeded ? { totp_code: totp.trim() } : {}) };
       const res = await apiFetch<LoginResult>(endpoint, { method: "POST", body: JSON.stringify(body), skipAuthRedirect: true });
       setSession(res.access_token, res.admin, res.expires_at);
       navigate("/", { replace: true });
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Authentication failed.");
+      const msg = err instanceof ApiError ? err.message : "Authentication failed.";
+      if (msg.startsWith("MFA_REQUIRED")) {
+        if (mfaNeeded) setError(msg.replace("MFA_REQUIRED: ", ""));
+        setMfaNeeded(true);
+        setTotp("");
+      } else setError(msg);
     } finally {
       setSubmitting(false);
     }
@@ -195,6 +202,14 @@ export const LoginPage: React.FC = () => {
                 </button>
               </div>
             </div>
+            {mfaNeeded && !isSetup && (
+              <div className="animate-fade-up">
+                <FieldLabel required>Authenticator code</FieldLabel>
+                <Input value={totp} onChange={(e) => setTotp(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code"
+                  autoFocus placeholder="123456" className="h-11 text-center font-mono text-lg tracking-[0.5em]" />
+                <p className="mt-1 text-xs text-slate-500">Two-factor authentication is enabled for this operator.</p>
+              </div>
+            )}
             {isSetup && (
               <>
                 <div><FieldLabel required>Confirm password</FieldLabel><Input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required className="h-11" /></div>
@@ -207,7 +222,7 @@ export const LoginPage: React.FC = () => {
                 </div>
               </>
             )}
-            {error && <div className="animate-fade-up rounded-xl border border-rose-400/40 bg-rose-500/10 px-3 py-2.5 text-sm text-rose-200">{error}</div>}
+            {error && <div className="animate-fade-up rounded-xl border border-rose-400/40 bg-rose-500/10 px-3 py-2.5 text-sm text-rose-300">{error}</div>}
             <button type="submit" disabled={submitting || loading}
               className="group relative flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-cyan-400 via-sky-400 to-violet-500 font-semibold text-ink shadow-glow transition hover:brightness-110 disabled:opacity-60">
               <span className="absolute inset-0 animate-shimmer bg-[linear-gradient(110deg,transparent,rgba(255,255,255,0.35),transparent)] bg-[length:200%_100%]" />

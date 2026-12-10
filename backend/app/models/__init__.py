@@ -19,6 +19,7 @@ from app.models.sentinel import (  # noqa: E402,F401 - NEXUS SENTINEL (Part 2) t
     BlockedIP,
     ComplianceSnapshot,
     ConsoleLockout,
+    ConsoleMFA,
     DeviceHealthSample,
     EndpointPosture,
     Incident,

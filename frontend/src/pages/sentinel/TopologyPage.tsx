@@ -40,7 +40,7 @@ export const TopologyPage: React.FC = () => {
       const ns = labNodes.filter((n) => n.vlan === v.vlan_id).map(pos);
       if (!ns.length) return null;
       const xs = ns.map((p) => p.x), ys = ns.map((p) => p.y);
-      return { v, x: Math.min(...xs) - 48, y: Math.min(...ys) - 40, w: Math.max(...xs) - Math.min(...xs) + 96, h: Math.max(...ys) - Math.min(...ys) + 84 };
+      return { v, x: Math.min(...xs) - 54, y: Math.min(...ys) - 52, w: Math.max(...xs) - Math.min(...xs) + 108, h: Math.max(...ys) - Math.min(...ys) + 118 };
     })
     .filter(Boolean) as { v: Topology["vlans"][number]; x: number; y: number; w: number; h: number }[];
 
@@ -78,7 +78,7 @@ export const TopologyPage: React.FC = () => {
             {vlanGroups.map((g) => (
               <g key={g.v.vlan_id} opacity={vlanFocus && vlanFocus !== g.v.vlan_id ? 0.25 : 1} style={{ transition: "opacity .3s" }}>
                 <rect x={g.x} y={g.y} width={g.w} height={g.h} rx={16} fill={g.v.color} fillOpacity={0.06} stroke={g.v.color} strokeOpacity={0.45} />
-                <text x={g.x + 12} y={g.y + g.h - 10} fill={g.v.color} style={{ fontSize: 11, fontWeight: 700 }}>VLAN {g.v.vlan_id} · {g.v.subnet}</text>
+                <text x={g.x + 10} y={g.y + 16} fill={g.v.color} style={{ fontSize: 11, fontWeight: 700 }}>VLAN {g.v.vlan_id} · {g.v.subnet}</text>
               </g>
             ))}
 
@@ -218,7 +218,7 @@ export const TopologyPage: React.FC = () => {
                       return (
                         <td key={dst.id} title={c.acl}
                           className={cn("rounded-lg px-2 py-2.5 font-semibold ring-1 ring-inset",
-                            c.effect === "deny" ? "bg-rose-500/15 text-rose-200 ring-rose-400/40" : c.effect === "local" ? "bg-slate-100/50 text-slate-400 ring-slate-200" : "bg-lime-400/10 text-lime-200 ring-lime-400/25")}>
+                            c.effect === "deny" ? "bg-rose-500/15 text-rose-300 ring-rose-400/40" : c.effect === "local" ? "bg-slate-100/50 text-slate-400 ring-slate-200" : "bg-lime-400/10 text-lime-200 ring-lime-400/25")}>
                           {c.effect === "deny" ? <><Ban className="mr-1 inline h-3.5 w-3.5" />Deny</> : c.effect === "local" ? "Local" : <><CheckCircle2 className="mr-1 inline h-3.5 w-3.5" />Allow</>}
                         </td>
                       );
@@ -233,7 +233,7 @@ export const TopologyPage: React.FC = () => {
           <div className="space-y-2">
             {data.acl_rules.map((r, i) => (
               <div key={i} className="flex items-start gap-3 rounded-xl border border-slate-200/60 bg-ink/30 p-3">
-                <span className={cn("mt-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase", r.effect === "Deny" ? "bg-rose-500/20 text-rose-200" : "bg-lime-400/15 text-lime-200")}>{r.effect}</span>
+                <span className={cn("mt-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase", r.effect === "Deny" ? "bg-rose-500/20 text-rose-300" : "bg-lime-400/15 text-lime-200")}>{r.effect}</span>
                 <div className="min-w-0">
                   <div className="font-mono text-xs text-cyan-300">{r.acl_name}</div>
                   <div className="text-sm text-slate-800">{r.rule}</div>

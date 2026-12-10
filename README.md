@@ -18,6 +18,7 @@ Original requirements: [`docs/PART2_REQUIREMENTS.md`](docs/PART2_REQUIREMENTS.md
 | 2 | Suspicious-login detection (new source IP, off-hours, success after failures) | Threat Detection | **Real**: runs on every console sign-in |
 | 3 | Brute-force and password-spray detection with temporary account lockout | Threat Detection | **Real** lockout enforcement |
 | 4 | Zero Trust access management (Part 1 engine, MFA, device trust) | Zero Trust section | Real |
+| 4b | Console operator MFA (TOTP, replay-protected), enrolled on Roles & Operators | Login | Real |
 | 5 | RBAC: 5 roles, server-side checks on **every** write API (Part 1 routes included) | Roles & Operators | Real |
 | 6 | Security event monitoring (SIEM-style normalised stream, filters, CSV) | Security Events | Real + labelled simulated |
 | 7 | Endpoint security (Linux agent: firewall, AV, LUKS, patches, SSH, ports) | Endpoint Security | **Real** via `scripts/endpoint-agent.sh` |
@@ -77,7 +78,9 @@ SENTINEL_URL=http://<vm-ip>:4173 SENTINEL_AGENT_KEY=<key> ./scripts/endpoint-age
 7. **Simulation Lab**: *Clear simulated data*.
 
 ## Tests
-`backend/tests`: 22 tests (7 inherited from Part 1, 15 new). They cover detection and lockout, IP-block enforcement and rollback, loopback protection, RBAC (Auditor/Analyst limits, last-admin protection), the incident lifecycle, simulation flagging and dry runs, live probes, agent auth, scan scope limits, backup/verify/restore, AD health, and the PDF/CSV reports.
+`./scripts/run-tests.sh` runs everything. `--e2e` also runs the browser tests (first run: `cd frontend && npx playwright install chromium`).
+* **Browser (Playwright)** `frontend/e2e`: 6 tests on an isolated throwaway stack. They cover first-time setup, a rejected login, all 21 pages rendering without JS errors, the simulation → incident → approve flow, the topology ACL replay, and backup + PDF download.
+* **Backend (pytest)** `backend/tests`: 23 tests (7 inherited from Part 1, 16 new), including console MFA. They cover detection and lockout, IP-block enforcement and rollback, loopback protection, RBAC (Auditor/Analyst limits, last-admin protection), the incident lifecycle, simulation flagging and dry runs, live probes, agent auth, scan scope limits, backup/verify/restore, AD health, and the PDF/CSV reports.
 
 ## Layout
 ```
@@ -89,4 +92,4 @@ backend/app/routers/sentinel_*.py   /api/sentinel/* endpoints
 frontend/src/pages/sentinel/        Part 2 pages · frontend/src/components/ui/sentinel.tsx UI kit
 scripts/                            install, start/stop/status, backup, endpoint agent, tests
 ```
-Known limits: client IPs are taken from `X-Forwarded-For` only when the request comes from the local UI proxy. Console MFA is not enforced for operators (Part 1 TOTP MFA covers AD identities).
+Known limits: client IPs are taken from `X-Forwarded-For` only when the request comes from the local UI proxy. Console MFA is optional per operator; enable it on *Roles & Operators*.

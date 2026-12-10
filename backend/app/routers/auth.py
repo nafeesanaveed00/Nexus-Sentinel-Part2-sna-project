@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Request, status
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.core.rbac import permissions_for
@@ -27,6 +28,7 @@ from app.schemas import (
     SetupStatusResponse,
 )
 from app.services.audit import record_activity
+from app.services import console_mfa
 from app.services.detection import active_lockout, process_auth_attempt
 from app.services.directory_service import get_or_create_ad_config
 
@@ -135,7 +137,15 @@ def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)
         process_auth_attempt(db, username=attempted, source_ip=ip, success=False, user_agent=ua, failure_reason="account disabled")
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Administrator account is disabled.")
 
-    process_auth_attempt(db, username=admin.username, source_ip=ip, success=True, user_agent=ua)
+    if console_mfa.is_enabled(db, admin.id):
+        if not payload.totp_code:
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="MFA_REQUIRED: enter the 6-digit code from your authenticator app.")
+        if not console_mfa.check_code(db, admin.id, payload.totp_code):
+            process_auth_attempt(db, username=attempted, source_ip=ip, success=False, user_agent=ua, failure_reason="invalid MFA code")
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="MFA_REQUIRED: invalid or reused authenticator code.")
+
+    process_auth_attempt(db, username=admin.username, source_ip=ip, success=True, user_agent=ua,
+                         method="console_login+totp" if console_mfa.is_enabled(db, admin.id) else "console_login")
 
     admin.last_login = datetime.now(timezone.utc).replace(tzinfo=None)
     db.commit()
@@ -231,3 +241,50 @@ def change_admin_password(
         request=request,
     )
     return GenericActionResponse(ok=True, message="Administrator password updated successfully.")
+
+
+# --- Console operator MFA (Part 2) -------------------------------------------------
+
+
+class _MfaCode(BaseModel):
+    code: str = Field(min_length=6, max_length=12)
+
+
+class _MfaDisable(BaseModel):
+    password: str = Field(min_length=1, max_length=128)
+
+
+@router.get("/mfa/status")
+def console_mfa_status(auth: tuple[AdminUser, AdminSession] = Depends(get_current_admin), db: Session = Depends(get_db)):
+    admin, _ = auth
+    return {"enabled": console_mfa.is_enabled(db, admin.id)}
+
+
+@router.post("/mfa/setup")
+def console_mfa_setup(request: Request, auth: tuple[AdminUser, AdminSession] = Depends(get_current_admin), db: Session = Depends(get_db)):
+    admin, _ = auth
+    try:
+        return console_mfa.begin_setup(db, admin)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/mfa/enable", response_model=GenericActionResponse)
+def console_mfa_enable(body: _MfaCode, request: Request, auth: tuple[AdminUser, AdminSession] = Depends(get_current_admin), db: Session = Depends(get_db)):
+    admin, _ = auth
+    try:
+        console_mfa.enable(db, admin.id, body.code)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    record_activity(db, actor_username=admin.username, action="CONSOLE_MFA_ENABLED", target_type="AdminUser", target_name=admin.username, request=request)
+    return GenericActionResponse(ok=True, message="Two-factor authentication enabled.")
+
+
+@router.post("/mfa/disable", response_model=GenericActionResponse)
+def console_mfa_disable(body: _MfaDisable, request: Request, auth: tuple[AdminUser, AdminSession] = Depends(get_current_admin), db: Session = Depends(get_db)):
+    admin, _ = auth
+    if not verify_password(body.password, admin.password_hash):
+        raise HTTPException(status_code=400, detail="Password is incorrect.")
+    console_mfa.disable(db, admin.id)
+    record_activity(db, actor_username=admin.username, action="CONSOLE_MFA_DISABLED", target_type="AdminUser", target_name=admin.username, request=request)
+    return GenericActionResponse(ok=True, message="Two-factor authentication disabled.")

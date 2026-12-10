@@ -2,6 +2,8 @@ import path from "path";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
+const API = process.env.SENTINEL_API_URL || "http://127.0.0.1:8000";
+
 export default defineConfig({
   plugins: [react()],
   resolve: {
@@ -25,7 +27,7 @@ export default defineConfig({
     host: true,
     proxy: {
       "/api": {
-        target: "http://127.0.0.1:8000",
+        target: API,
         changeOrigin: true,
         xfwd: true, // pass the real browser IP so SENTINEL detections see it
       },
@@ -35,7 +37,7 @@ export default defineConfig({
     port: 4173,
     host: true,
     proxy: {
-      "/api": { target: "http://127.0.0.1:8000", changeOrigin: true, xfwd: true },
+      "/api": { target: API, changeOrigin: true, xfwd: true },
     },
   },
 });
