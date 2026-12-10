@@ -61,6 +61,8 @@ Every action needs approval (`response:approve`). Auto-execution is **off by def
 ./scripts/run-tests.sh               # pytest + type-check + build
 ./scripts/backup.sh "nightly"        # CLI backup (cron-friendly)
 ```
+**Real Samba AD DC (one command):** `sudo ./scripts/setup-samba-dc-docker.sh` builds a Samba AD DC in Docker (corp.example.test, loopback-only ports, seeded OUs/groups/users), switches SENTINEL to Live mode and saves the generated passwords to `backend/data/samba-dc-credentials.txt`. Then restart with `./scripts/stop.sh && ./scripts/start.sh`.
+
 On first visit, create the Enterprise Administrator (there are no default credentials). For a live directory, open **System Settings**, switch to *Live*, and enter the Samba DC (see `docs/SAMBA_AD_DC_SETUP.md`).
 
 **Endpoint agent** (on any Linux host that can reach the console). The key is on the Endpoint Security page:
