@@ -21,13 +21,29 @@ import { NetworkSecurity } from "@/pages/zero-trust/NetworkSecurity";
 import { SecurityAlerts } from "@/pages/zero-trust/SecurityAlerts";
 import { TrustedDevices } from "@/pages/zero-trust/TrustedDevices";
 import { ZeroTrustDashboard } from "@/pages/zero-trust/ZeroTrustDashboard";
+import { AccessControlPage } from "@/pages/sentinel/AccessControlPage";
+import { AdHealthPage } from "@/pages/sentinel/AdHealthPage";
+import { BackupsPage } from "@/pages/sentinel/BackupsPage";
+import { CompliancePage } from "@/pages/sentinel/CompliancePage";
+import { EndpointsPage } from "@/pages/sentinel/EndpointsPage";
+import { EventsPage } from "@/pages/sentinel/EventsPage";
+import { IncidentsPage } from "@/pages/sentinel/IncidentsPage";
+import { NetworkMonitorPage } from "@/pages/sentinel/NetworkMonitorPage";
+import { ReportsPage } from "@/pages/sentinel/ReportsPage";
+import { ResponsePage } from "@/pages/sentinel/ResponsePage";
+import { SimulationPage } from "@/pages/sentinel/SimulationPage";
+import { SocDashboard } from "@/pages/sentinel/SocDashboard";
+import { ThreatsPage } from "@/pages/sentinel/ThreatsPage";
+import { TopologyPage } from "@/pages/sentinel/TopologyPage";
+import { VulnerabilitiesPage } from "@/pages/sentinel/VulnerabilitiesPage";
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { admin, loading } = useAuth();
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 text-sm font-medium text-slate-500">
-        Verifying session...
+      <div className="aurora flex min-h-screen items-center justify-center gap-3 text-sm font-medium text-slate-500">
+        <span className="h-2 w-2 animate-pulse rounded-full bg-cyan-400 shadow-glow" />
+        Verifying session…
       </div>
     );
   }
@@ -51,7 +67,22 @@ export const App: React.FC = () => {
               </ProtectedRoute>
             }
           >
-            <Route index element={<DashboardPage />} />
+            <Route index element={<SocDashboard />} />
+            <Route path="events" element={<EventsPage />} />
+            <Route path="incidents" element={<IncidentsPage />} />
+            <Route path="threats" element={<ThreatsPage />} />
+            <Route path="response" element={<ResponsePage />} />
+            <Route path="simulation" element={<SimulationPage />} />
+            <Route path="topology" element={<TopologyPage />} />
+            <Route path="network-monitor" element={<NetworkMonitorPage />} />
+            <Route path="endpoints" element={<EndpointsPage />} />
+            <Route path="ad-health" element={<AdHealthPage />} />
+            <Route path="vulnerabilities" element={<VulnerabilitiesPage />} />
+            <Route path="compliance" element={<CompliancePage />} />
+            <Route path="reports" element={<ReportsPage />} />
+            <Route path="backups" element={<BackupsPage />} />
+            <Route path="access-control" element={<AccessControlPage />} />
+            <Route path="directory" element={<DashboardPage />} />
             <Route path="users" element={<UsersPage />} />
             <Route path="departments" element={<DepartmentsPage />} />
             <Route path="groups" element={<GroupsPage />} />

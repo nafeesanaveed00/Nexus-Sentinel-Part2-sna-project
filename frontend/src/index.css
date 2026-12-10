@@ -2,27 +2,117 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --ink: #0b1020;
+  --panel: #141d33;
+  --cyan: #22d3ee;
+  --violet: #8b5cf6;
+  --coral: #fb7185;
+  --lime: #a3e635;
+  color-scheme: dark;
+}
+
 @layer base {
   html,
   body {
-    font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background-color: #f8fafc;
-    color: #0f172a;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--ink);
+    color: #eef2fa;
+  }
+  h1, h2, h3 {
+    font-family: "Space Grotesk", "Inter", system-ui, sans-serif;
+    letter-spacing: -0.01em;
+  }
+  input, select, textarea {
+    color-scheme: dark;
+  }
+  ::selection {
+    background: rgba(34, 211, 238, 0.35);
   }
 }
 
-/* Custom thin scrollbars for enterprise console */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+/* Ambient aurora behind the whole console */
+.aurora {
+  background:
+    radial-gradient(60rem 40rem at 10% -10%, rgba(139, 92, 246, 0.16), transparent 60%),
+    radial-gradient(50rem 36rem at 100% 0%, rgba(34, 211, 238, 0.12), transparent 60%),
+    radial-gradient(40rem 30rem at 60% 110%, rgba(251, 113, 133, 0.07), transparent 60%),
+    var(--ink);
 }
-::-webkit-scrollbar-track {
-  background: transparent;
+.grid-overlay {
+  background-image:
+    linear-gradient(rgba(148, 163, 192, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 192, 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
 }
-::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 9999px;
+
+@layer components {
+  .glass {
+    background: linear-gradient(160deg, rgba(27, 38, 66, 0.78), rgba(20, 29, 51, 0.66));
+    border: 1px solid rgba(148, 163, 192, 0.12);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 12px 40px -18px rgba(0, 0, 0, 0.7);
+  }
+  .glass-hover {
+    transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+  }
+  .glass-hover:hover {
+    border-color: rgba(34, 211, 238, 0.35);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 0 0 1px rgba(34, 211, 238, 0.1), 0 16px 48px -18px rgba(34, 211, 238, 0.25);
+  }
+  .text-gradient {
+    background: linear-gradient(90deg, #22d3ee, #8b5cf6 60%, #fb7185);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .neon-line {
+    background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.7), rgba(139, 92, 246, 0.7), transparent);
+    height: 1px;
+  }
+  .kbd {
+    @apply rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-500;
+  }
 }
-::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+
+/* ---- Legacy Part 1 light-theme classes remapped for the dark console ---- */
+.bg-white { background-color: rgba(20, 29, 51, 0.82); }
+.bg-white\/80, .bg-white\/90, .bg-white\/95 { background-color: rgba(20, 29, 51, 0.85); }
+.hover\:bg-white:hover { background-color: rgba(27, 38, 66, 0.9); }
+.bg-brand-600.text-white, .bg-brand-700.text-white, .bg-emerald-500.text-white, .bg-amber-500.text-white { color: #0b1020; }
+.bg-brand-600 { background-color: #22d3ee; }
+.hover\:bg-brand-700:hover { background-color: #67e8f9; }
+.bg-rose-600 { background-color: #e11d48; }
+.bg-rose-700, .hover\:bg-rose-700:hover { background-color: #be123c; }
+.bg-slate-900.text-white, .bg-slate-800.text-white { background-color: #26324f; color: #eef2fa; }
+.from-navy-900 { --tw-gradient-from: #0b1020 var(--tw-gradient-from-position); }
+
+/* Recharts on dark */
+.recharts-cartesian-grid line { stroke: rgba(148, 163, 192, 0.1) !important; }
+.recharts-cartesian-axis-tick-value, .recharts-text { fill: #7c8aa8 !important; font-size: 11px; }
+.recharts-cartesian-axis-line, .recharts-cartesian-axis-tick-line { stroke: rgba(148, 163, 192, 0.18) !important; }
+.recharts-default-tooltip {
+  background: rgba(11, 16, 32, 0.95) !important;
+  border: 1px solid rgba(34, 211, 238, 0.25) !important;
+  border-radius: 10px !important;
+  color: #eef2fa !important;
+}
+.recharts-tooltip-cursor { fill: rgba(34, 211, 238, 0.06) !important; }
+.recharts-legend-item-text { color: #aab6cf !important; }
+
+/* Scrollbars */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #26324f; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #3a4870; }
+
+/* Topology animations */
+@keyframes dash-flow { to { stroke-dashoffset: -40; } }
+.flow-line { stroke-dasharray: 6 10; animation: dash-flow 1.6s linear infinite; }
+.flow-line-fast { stroke-dasharray: 4 8; animation: dash-flow 0.7s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }

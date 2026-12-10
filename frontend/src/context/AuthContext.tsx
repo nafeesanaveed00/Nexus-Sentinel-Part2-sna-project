@@ -4,6 +4,8 @@ import type { AdminProfile, DirectoryMode } from "@/types";
 
 interface AuthContextValue {
   admin: AdminProfile | null;
+  permissions: string[];
+  can: (permission: string) => boolean;
   expiresAt: string | null;
   initialized: boolean | null;
   directoryMode: DirectoryMode;
@@ -18,6 +20,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [admin, setAdmin] = useState<AdminProfile | null>(null);
+  const [permissions, setPermissions] = useState<string[]>([]);
   const [expiresAt, setExpiresAt] = useState<string | null>(null);
   const [initialized, setInitialized] = useState<boolean | null>(null);
   const [directoryMode, setDirectoryMode] = useState<DirectoryMode>("live");
@@ -40,10 +43,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setDirectoryMode(setup.directory_mode);
 
       if (setup.initialized && getStoredToken()) {
-        const me = await apiFetch<{ admin: AdminProfile; expires_at: string }>("/api/auth/me", {
+        const me = await apiFetch<{ admin: AdminProfile; expires_at: string; permissions: string[] }>("/api/auth/me", {
           skipAuthRedirect: true,
         });
         setAdmin(me.admin);
+        setPermissions(me.permissions || []);
         setExpiresAt(me.expires_at);
       } else {
         clearSession();
@@ -79,7 +83,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setAdmin(adminProfile);
     setExpiresAt(exp);
     setInitialized(true);
+    apiFetch<{ permissions: string[] }>("/api/auth/me", { skipAuthRedirect: true })
+      .then((me) => setPermissions(me.permissions || []))
+      .catch(() => setPermissions([]));
   };
+
+  const can = useCallback((perm: string) => permissions.includes(perm), [permissions]);
 
   const logout = async () => {
     try {
@@ -94,6 +103,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     <AuthContext.Provider
       value={{
         admin,
+        permissions,
+        can,
         expiresAt,
         initialized,
         directoryMode,

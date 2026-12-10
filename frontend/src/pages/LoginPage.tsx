@@ -1,9 +1,10 @@
-import React, { useState } from "react";
-import { Eye, EyeOff, Lock, ShieldCheck, UserPlus } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { ArrowRight, Check, Eye, EyeOff, Fingerprint, Loader2, Lock, Radar, ShieldCheck, UserPlus, Waypoints, Zap } from "lucide-react";
 import { Navigate, useNavigate } from "react-router-dom";
-import { Button, Card, FieldLabel, Input } from "@/components/ui/Primitives";
+import { FieldLabel, Input } from "@/components/ui/Primitives";
 import { useAuth } from "@/context/AuthContext";
 import { apiFetch, ApiError } from "@/lib/api";
+import { cn } from "@/lib/utils";
 import type { AdminProfile } from "@/types";
 
 interface LoginResult {
@@ -12,10 +13,76 @@ interface LoginResult {
   admin: AdminProfile;
 }
 
+/** Animated constellation background: nodes drift, links glow, packets travel. */
+const NetworkCanvas: React.FC = () => {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = ref.current!;
+    const ctx = canvas.getContext("2d")!;
+    let raf = 0;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const resize = () => {
+      canvas.width = canvas.offsetWidth * devicePixelRatio;
+      canvas.height = canvas.offsetHeight * devicePixelRatio;
+    };
+    resize();
+    window.addEventListener("resize", resize);
+    const N = 46;
+    const nodes = Array.from({ length: N }, () => ({
+      x: Math.random(), y: Math.random(), vx: (Math.random() - 0.5) * 0.0004, vy: (Math.random() - 0.5) * 0.0004,
+      hue: Math.random() < 0.12 ? "#FB7185" : Math.random() < 0.5 ? "#22D3EE" : "#8B5CF6",
+    }));
+    const packets: { a: number; b: number; t: number }[] = [];
+    const draw = () => {
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      for (const n of nodes) {
+        if (!reduce) { n.x += n.vx; n.y += n.vy; }
+        if (n.x < 0 || n.x > 1) n.vx *= -1;
+        if (n.y < 0 || n.y > 1) n.vy *= -1;
+      }
+      const maxD = 0.18;
+      for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
+        const dx = nodes[i].x - nodes[j].x, dy = nodes[i].y - nodes[j].y;
+        const d = Math.hypot(dx, dy);
+        if (d < maxD) {
+          ctx.strokeStyle = `rgba(34,211,238,${(1 - d / maxD) * 0.22})`;
+          ctx.lineWidth = devicePixelRatio;
+          ctx.beginPath(); ctx.moveTo(nodes[i].x * w, nodes[i].y * h); ctx.lineTo(nodes[j].x * w, nodes[j].y * h); ctx.stroke();
+          if (!reduce && Math.random() < 0.0008 && packets.length < 24) packets.push({ a: i, b: j, t: 0 });
+        }
+      }
+      for (const n of nodes) {
+        ctx.fillStyle = n.hue;
+        ctx.shadowColor = n.hue; ctx.shadowBlur = 12 * devicePixelRatio;
+        ctx.beginPath(); ctx.arc(n.x * w, n.y * h, 2.2 * devicePixelRatio, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+      for (let k = packets.length - 1; k >= 0; k--) {
+        const p = packets[k]; p.t += 0.012;
+        if (p.t >= 1) { packets.splice(k, 1); continue; }
+        const a = nodes[p.a], b = nodes[p.b];
+        ctx.fillStyle = "#A3E635";
+        ctx.beginPath(); ctx.arc((a.x + (b.x - a.x) * p.t) * w, (a.y + (b.y - a.y) * p.t) * h, 2.6 * devicePixelRatio, 0, Math.PI * 2); ctx.fill();
+      }
+      raf = requestAnimationFrame(draw);
+    };
+    draw();
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); };
+  }, []);
+  return <canvas ref={ref} className="absolute inset-0 h-full w-full" aria-hidden />;
+};
+
+const FEATURES = [
+  { icon: Radar, title: "Security Operations Center", text: "Live threat level, event stream and incident board." },
+  { icon: Fingerprint, title: "Zero Trust & RBAC", text: "MFA, device trust, policy engine and least-privilege roles." },
+  { icon: Zap, title: "Controlled response", text: "Playbooks with approval, rollback and Cisco ACL generation." },
+  { icon: Waypoints, title: "Network intelligence", text: "Animated topology, VLAN/ACL maps and live device probes." },
+];
+
 export const LoginPage: React.FC = () => {
   const { admin, initialized, setSession, loading } = useAuth();
   const navigate = useNavigate();
-
   const [username, setUsername] = useState("");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -25,45 +92,28 @@ export const LoginPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  if (!loading && admin) {
-    return <Navigate to="/" replace />;
-  }
-
+  if (!loading && admin) return <Navigate to="/" replace />;
   const isSetup = initialized === false;
 
   const passwordChecks = [
-    { label: "At least 10 characters", ok: password.length >= 10 },
-    { label: "Uppercase & lowercase letters", ok: /[A-Z]/.test(password) && /[a-z]/.test(password) },
-    { label: "At least one number", ok: /\d/.test(password) },
-    { label: "At least one special character", ok: /[^A-Za-z0-9]/.test(password) },
+    { label: "10+ characters", ok: password.length >= 10 },
+    { label: "Upper & lower case", ok: /[A-Z]/.test(password) && /[a-z]/.test(password) },
+    { label: "A number", ok: /\d/.test(password) },
+    { label: "A symbol", ok: /[^A-Za-z0-9]/.test(password) },
   ];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-
     if (isSetup) {
-      if (password !== confirmPassword) {
-        setError("Passwords do not match.");
-        return;
-      }
-      if (passwordChecks.some((c) => !c.ok)) {
-        setError("Password does not meet enterprise complexity requirements.");
-        return;
-      }
+      if (password !== confirmPassword) return setError("Passwords do not match.");
+      if (passwordChecks.some((c) => !c.ok)) return setError("Password does not meet complexity requirements.");
     }
-
     setSubmitting(true);
     try {
       const endpoint = isSetup ? "/api/auth/setup" : "/api/auth/login";
-      const body = isSetup
-        ? { username: username.trim(), full_name: fullName.trim(), email: email.trim(), password }
-        : { username: username.trim(), password };
-      const res = await apiFetch<LoginResult>(endpoint, {
-        method: "POST",
-        body: JSON.stringify(body),
-        skipAuthRedirect: true,
-      });
+      const body = isSetup ? { username: username.trim(), full_name: fullName.trim(), email: email.trim(), password } : { username: username.trim(), password };
+      const res = await apiFetch<LoginResult>(endpoint, { method: "POST", body: JSON.stringify(body), skipAuthRedirect: true });
       setSession(res.access_token, res.admin, res.expires_at);
       navigate("/", { replace: true });
     } catch (err) {
@@ -74,163 +124,103 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="flex min-h-screen bg-slate-950">
-      {/* Left Enterprise Brand Panel */}
-      <div className="hidden w-1/2 flex-col justify-between bg-gradient-to-br from-navy-900 via-navy-950 to-slate-900 p-12 text-white lg:flex">
+    <div className="aurora relative flex min-h-screen overflow-hidden text-slate-900">
+      <NetworkCanvas />
+      <div className="pointer-events-none absolute inset-0 grid-overlay" />
+
+      <div className="relative hidden flex-1 flex-col justify-between p-12 lg:flex">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 shadow-lg">
-            <ShieldCheck className="h-6 w-6" />
+          <div className="relative flex h-12 w-12 items-center justify-center">
+            <div className="absolute inset-0 animate-spin-slow rounded-2xl bg-[conic-gradient(from_0deg,#22D3EE,#8B5CF6,#FB7185,#22D3EE)] blur-md" />
+            <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl border border-cyan-300/30 bg-ink"><ShieldCheck className="h-6 w-6 text-cyan-300" /></div>
           </div>
           <div>
-            <div className="text-lg font-bold tracking-tight">NEXUS AD MANAGER</div>
-            <div className="text-xs text-slate-400">Enterprise Identity &amp; Network Operations</div>
+            <div className="font-display text-lg font-bold tracking-[0.25em]">NEXUS</div>
+            <div className="text-gradient -mt-1 font-display text-xs font-bold tracking-[0.55em]">SENTINEL</div>
           </div>
         </div>
 
-        <div className="max-w-lg space-y-6">
-          <span className="inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-500/10 px-3 py-1 text-xs font-medium text-indigo-300">
-            Samba AD DC · LDAPS · Cisco VLAN Architecture
-          </span>
-          <h1 className="text-3xl font-bold leading-tight tracking-tight">
-            Centralized Active Directory &amp; Network Infrastructure Control
+        <div className="max-w-xl animate-fade-up">
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-cyan-200">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-lime-400" /> Zero Trust · Intelligent NetOps
+          </div>
+          <h1 className="font-display text-5xl font-bold leading-[1.05] text-slate-900">
+            See every threat.<br /><span className="text-gradient">Trust nothing by default.</span>
           </h1>
-          <p className="text-sm leading-relaxed text-slate-300">
-            Provision domain employees, manage Organizational Units and security groups, enforce domain password
-            policies over LDAPS, audit administrative actions, and reference your segmented Cisco Packet Tracer lab.
+          <p className="mt-4 max-w-md text-base text-slate-500">
+            The security command layer for your Samba Active Directory and segmented Cisco network, built on NEXUS AD MANAGER.
           </p>
-          <div className="grid grid-cols-2 gap-4 pt-2 text-xs text-slate-300">
-            <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
-              <div className="font-semibold text-white">Real Samba AD DC</div>
-              <div className="mt-1 text-slate-400">Live LDAP/LDAPS directory bindings to Ubuntu VM</div>
-            </div>
-            <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
-              <div className="font-semibold text-white">Zero Default Passwords</div>
-              <div className="mt-1 text-slate-400">PBKDF2-HMAC-SHA256 &amp; revocable JWT sessions</div>
-            </div>
+          <div className="mt-8 grid grid-cols-2 gap-3">
+            {FEATURES.map((f, i) => (
+              <div key={f.title} className="glass animate-fade-up rounded-2xl p-4" style={{ animationDelay: `${150 + i * 90}ms` }}>
+                <f.icon className="h-5 w-5 text-cyan-300" />
+                <div className="mt-2 text-sm font-semibold text-slate-900">{f.title}</div>
+                <div className="text-xs text-slate-500">{f.text}</div>
+              </div>
+            ))}
           </div>
         </div>
-
-        <div className="text-xs text-slate-500">
-          Windows 10 Pro Host · FastAPI + SQLite · Ubuntu Samba AD DC · Cisco Packet Tracer
-        </div>
+        <div className="text-xs text-slate-400">Systems & Network Administration · Part 2 · Ubuntu on VMware Workstation</div>
       </div>
 
-      {/* Right Auth Card */}
-      <div className="flex flex-1 items-center justify-center bg-slate-50 p-6">
-        <Card className="w-full max-w-md p-8 shadow-elevated">
-          <div className="mb-6">
-            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600 lg:hidden">
-              <ShieldCheck className="h-6 w-6" />
-            </div>
-            <h2 className="text-xl font-bold text-slate-900">
-              {isSetup ? "First-Time Administrator Setup" : "Administrator Sign In"}
-            </h2>
-            <p className="mt-1 text-sm text-slate-500">
-              {isSetup
-                ? "Create the initial root administrator account for NEXUS AD MANAGER. No default credentials are preconfigured."
-                : "Authenticate to access directory operations and network management."}
-            </p>
+      <div className="relative flex w-full items-center justify-center p-6 lg:w-[520px] lg:p-10">
+        <div className="glass w-full max-w-md animate-fade-up rounded-3xl p-8 shadow-elevated">
+          <div className="mb-6 flex items-center gap-3 lg:hidden">
+            <ShieldCheck className="h-7 w-7 text-cyan-300" />
+            <span className="font-display text-lg font-bold tracking-[0.2em]">NEXUS <span className="text-gradient">SENTINEL</span></span>
           </div>
+          <div className="mb-1 flex h-11 w-11 items-center justify-center rounded-2xl border border-violet-400/30 bg-violet-500/15">
+            {isSetup ? <UserPlus className="h-5 w-5 text-violet-300" /> : <Lock className="h-5 w-5 text-violet-300" />}
+          </div>
+          <h2 className="mt-3 text-2xl font-bold text-slate-900">{isSetup ? "Initialise the console" : "Operator sign-in"}</h2>
+          <p className="mt-1 text-sm text-slate-500">
+            {isSetup ? "Create the first Enterprise Administrator. No default credentials exist." : "Every attempt is analysed for brute-force and suspicious-login patterns."}
+          </p>
 
-          {error && (
-            <div className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800">
-              {error}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <FieldLabel required>Administrator Username</FieldLabel>
-              <Input
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder={isSetup ? "e.g. nexusadmin" : "Enter username"}
-                autoComplete="username"
-                required
-              />
-            </div>
-
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             {isSetup && (
               <>
-                <div>
-                  <FieldLabel required>Full Name</FieldLabel>
-                  <Input
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="e.g. Ayesha Rahman"
-                    required
-                  />
-                </div>
-                <div>
-                  <FieldLabel required>Administrator Email</FieldLabel>
-                  <Input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="admin@corp.example.test"
-                    required
-                  />
-                </div>
+                <div><FieldLabel required>Full name</FieldLabel><Input value={fullName} onChange={(e) => setFullName(e.target.value)} required autoComplete="name" className="h-11" /></div>
+                <div><FieldLabel required>Email</FieldLabel><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" className="h-11" /></div>
               </>
             )}
-
+            <div><FieldLabel required>Username</FieldLabel><Input value={username} onChange={(e) => setUsername(e.target.value)} required autoComplete="username" autoFocus className="h-11" /></div>
             <div>
               <FieldLabel required>Password</FieldLabel>
               <div className="relative">
-                <Input
-                  type={showPassword ? "text" : "password"}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter password"
-                  autoComplete={isSetup ? "new-password" : "current-password"}
-                  className="pr-10"
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                >
+                <Input type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} required
+                  autoComplete={isSetup ? "new-password" : "current-password"} className="h-11 pr-10" />
+                <button type="button" onClick={() => setShowPassword((v) => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-800" aria-label="Toggle password visibility">
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
             </div>
-
             {isSetup && (
               <>
-                <div>
-                  <FieldLabel required>Confirm Password</FieldLabel>
-                  <Input
-                    type={showPassword ? "text" : "password"}
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Re-enter password"
-                    autoComplete="new-password"
-                    required
-                  />
-                </div>
-                <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-                  <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                    Password Requirements
-                  </div>
-                  <ul className="space-y-1 text-xs">
-                    {passwordChecks.map((c) => (
-                      <li key={c.label} className={c.ok ? "text-emerald-700" : "text-slate-500"}>
-                        {c.ok ? "✓" : "•"} {c.label}
-                      </li>
-                    ))}
-                  </ul>
+                <div><FieldLabel required>Confirm password</FieldLabel><Input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required className="h-11" /></div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {passwordChecks.map((c) => (
+                    <div key={c.label} className={cn("flex items-center gap-1.5 text-xs transition", c.ok ? "text-lime-300" : "text-slate-400")}>
+                      <Check className={cn("h-3.5 w-3.5", !c.ok && "opacity-30")} /> {c.label}
+                    </div>
+                  ))}
                 </div>
               </>
             )}
-
-            <Button type="submit" className="mt-2 h-10 w-full" disabled={submitting || loading}>
-              {isSetup ? <UserPlus className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
-              {submitting ? "Processing..." : isSetup ? "Initialize Administrator" : "Sign In to Console"}
-            </Button>
+            {error && <div className="animate-fade-up rounded-xl border border-rose-400/40 bg-rose-500/10 px-3 py-2.5 text-sm text-rose-200">{error}</div>}
+            <button type="submit" disabled={submitting || loading}
+              className="group relative flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-cyan-400 via-sky-400 to-violet-500 font-semibold text-ink shadow-glow transition hover:brightness-110 disabled:opacity-60">
+              <span className="absolute inset-0 animate-shimmer bg-[linear-gradient(110deg,transparent,rgba(255,255,255,0.35),transparent)] bg-[length:200%_100%]" />
+              {submitting ? <Loader2 className="relative h-4 w-4 animate-spin" /> : null}
+              <span className="relative">{isSetup ? "Create administrator" : "Authenticate"}</span>
+              {!submitting && <ArrowRight className="relative h-4 w-4 transition group-hover:translate-x-0.5" />}
+            </button>
           </form>
-        </Card>
+          <div className="mt-6 flex items-center justify-between text-[11px] text-slate-400">
+            <span className="flex items-center gap-1"><Lock className="h-3 w-3" /> PBKDF2-SHA256 · revocable JWT sessions</span>
+            <span>v2.0</span>
+          </div>
+        </div>
       </div>
     </div>
   );

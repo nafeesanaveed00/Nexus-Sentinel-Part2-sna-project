@@ -3,42 +3,32 @@ import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const Card: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({ className, children, ...props }) => (
-  <div
-    className={cn("rounded-xl border border-slate-200/90 bg-white shadow-card", className)}
-    {...props}
-  >
+  <div className={cn("glass rounded-2xl", className)} {...props}>
     {children}
   </div>
 );
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "primary" | "secondary" | "outline" | "danger" | "ghost";
+  variant?: "primary" | "secondary" | "outline" | "danger" | "ghost" | "violet";
   size?: "sm" | "md" | "lg";
 }
 
-export const Button: React.FC<ButtonProps> = ({
-  variant = "primary",
-  size = "md",
-  className,
-  children,
-  ...props
-}) => {
+export const Button: React.FC<ButtonProps> = ({ variant = "primary", size = "md", className, children, ...props }) => {
   const variants = {
-    primary: "bg-brand-600 text-white hover:bg-brand-700 shadow-sm disabled:bg-brand-600/50",
-    secondary: "bg-slate-900 text-white hover:bg-slate-800 shadow-sm disabled:bg-slate-400",
-    outline: "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-50",
-    danger: "bg-rose-600 text-white hover:bg-rose-700 shadow-sm disabled:bg-rose-400",
+    primary:
+      "bg-gradient-to-r from-cyan-400 to-cyan-300 text-ink shadow-glow hover:from-cyan-300 hover:to-cyan-200 disabled:from-cyan-400/40 disabled:to-cyan-300/40 disabled:shadow-none",
+    violet:
+      "bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white shadow-glow-violet hover:brightness-110 disabled:opacity-50 disabled:shadow-none",
+    secondary: "bg-slate-200 text-slate-900 hover:bg-slate-300 disabled:opacity-50",
+    outline: "border border-slate-300 bg-transparent text-slate-800 hover:border-cyan-400/60 hover:bg-cyan-400/5 hover:text-cyan-300 disabled:opacity-50",
+    danger: "bg-gradient-to-r from-rose-500 to-rose-400 text-ink shadow-glow-coral hover:brightness-110 disabled:opacity-50 disabled:shadow-none",
     ghost: "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
   };
-  const sizes = {
-    sm: "h-8 px-3 text-xs",
-    md: "h-9 px-4 text-sm",
-    lg: "h-10 px-5 text-sm",
-  };
+  const sizes = { sm: "h-8 px-3 text-xs", md: "h-9 px-4 text-sm", lg: "h-11 px-5 text-sm" };
   return (
     <button
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-brand-600/30 disabled:cursor-not-allowed",
+        "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/50 active:scale-[0.98] disabled:cursor-not-allowed",
         variants[variant],
         sizes[size],
         className
@@ -51,24 +41,26 @@ export const Button: React.FC<ButtonProps> = ({
 };
 
 interface BadgeProps {
-  tone?: "neutral" | "success" | "warning" | "danger" | "info" | "indigo";
+  tone?: "neutral" | "success" | "warning" | "danger" | "info" | "indigo" | "violet" | "lime";
   children: React.ReactNode;
   className?: string;
 }
 
 export const Badge: React.FC<BadgeProps> = ({ tone = "neutral", children, className }) => {
   const tones = {
-    neutral: "bg-slate-100 text-slate-700 ring-slate-200",
-    success: "bg-emerald-50 text-emerald-700 ring-emerald-200",
-    warning: "bg-amber-50 text-amber-800 ring-amber-200",
-    danger: "bg-rose-50 text-rose-700 ring-rose-200",
-    info: "bg-sky-50 text-sky-700 ring-sky-200",
-    indigo: "bg-indigo-50 text-indigo-700 ring-indigo-200",
+    neutral: "bg-slate-400/10 text-slate-600 ring-slate-400/25",
+    success: "bg-lime-400/10 text-lime-300 ring-lime-400/30",
+    lime: "bg-lime-400/10 text-lime-300 ring-lime-400/30",
+    warning: "bg-amber-400/10 text-amber-300 ring-amber-400/30",
+    danger: "bg-rose-400/10 text-rose-300 ring-rose-400/35",
+    info: "bg-cyan-400/10 text-cyan-300 ring-cyan-400/30",
+    indigo: "bg-violet-400/10 text-violet-300 ring-violet-400/30",
+    violet: "bg-violet-400/10 text-violet-300 ring-violet-400/30",
   };
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset",
+        "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset",
         tones[tone],
         className
       )}
@@ -78,32 +70,27 @@ export const Badge: React.FC<BadgeProps> = ({ tone = "neutral", children, classN
   );
 };
 
+const fieldBase =
+  "h-9 w-full rounded-xl border border-slate-200 bg-ink/60 px-3 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-cyan-400/70 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 disabled:opacity-50";
+
 export const Input: React.FC<React.InputHTMLAttributes<HTMLInputElement>> = ({ className, ...props }) => (
-  <input
-    className={cn(
-      "h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20 disabled:bg-slate-100",
-      className
-    )}
-    {...props}
-  />
+  <input className={cn(fieldBase, className)} {...props} />
 );
 
 export const Select: React.FC<React.SelectHTMLAttributes<HTMLSelectElement>> = ({ className, children, ...props }) => (
-  <select
-    className={cn(
-      "h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20 disabled:bg-slate-100",
-      className
-    )}
-    {...props}
-  >
+  <select className={cn(fieldBase, "pr-8", className)} {...props}>
     {children}
   </select>
 );
 
+export const Textarea: React.FC<React.TextareaHTMLAttributes<HTMLTextAreaElement>> = ({ className, ...props }) => (
+  <textarea className={cn(fieldBase, "h-auto min-h-[80px] py-2", className)} {...props} />
+);
+
 export const FieldLabel: React.FC<{ children: React.ReactNode; required?: boolean }> = ({ children, required }) => (
-  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600">
+  <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">
     {children}
-    {required && <span className="ml-0.5 text-rose-600">*</span>}
+    {required && <span className="ml-0.5 text-rose-400">*</span>}
   </label>
 );
 
@@ -117,18 +104,19 @@ export const Modal: React.FC<{
 }> = ({ open, onClose, title, subtitle, children, maxWidth = "max-w-lg" }) => {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-[2px]">
-      <div className={cn("w-full rounded-2xl border border-slate-200 bg-white shadow-elevated", maxWidth)}>
-        <div className="flex items-start justify-between border-b border-slate-100 px-6 py-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 p-4 backdrop-blur-sm" onMouseDown={onClose}>
+      <div
+        className={cn("glass w-full animate-fade-up rounded-2xl shadow-elevated", maxWidth)}
+        onMouseDown={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+      >
+        <div className="flex items-start justify-between border-b border-slate-200/70 px-6 py-4">
           <div>
             <h3 className="text-base font-semibold text-slate-900">{title}</h3>
             {subtitle && <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>}
           </div>
-          <button
-            onClick={onClose}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-            aria-label="Close modal"
-          >
+          <button onClick={onClose} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-800" aria-label="Close">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -144,20 +132,21 @@ export const SlideOver: React.FC<{
   title: string;
   subtitle?: string;
   children: React.ReactNode;
-}> = ({ open, onClose, title, subtitle, children }) => {
+  width?: string;
+}> = ({ open, onClose, title, subtitle, children, width = "max-w-xl" }) => {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/40 backdrop-blur-[1px]">
-      <div className="flex h-full w-full max-w-xl flex-col border-l border-slate-200 bg-white shadow-2xl">
-        <div className="flex items-start justify-between border-b border-slate-100 px-6 py-4">
-          <div>
-            <h3 className="text-base font-semibold text-slate-900">{title}</h3>
+    <div className="fixed inset-0 z-50 flex justify-end bg-ink/60 backdrop-blur-[2px]" onMouseDown={onClose}>
+      <div
+        className={cn("flex h-full w-full flex-col border-l border-slate-200 bg-panel shadow-2xl animate-fade-up", width)}
+        onMouseDown={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-start justify-between border-b border-slate-200 px-6 py-4">
+          <div className="min-w-0">
+            <h3 className="truncate text-base font-semibold text-slate-900">{title}</h3>
             {subtitle && <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>}
           </div>
-          <button
-            onClick={onClose}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-          >
+          <button onClick={onClose} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-800" aria-label="Close">
             <X className="h-4 w-4" />
           </button>
         </div>

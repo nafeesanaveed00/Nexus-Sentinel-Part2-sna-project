@@ -189,13 +189,13 @@ def topology(db: Session) -> dict[str, Any]:
         d = by_node.get(n["node_id"])
         nodes.append({**n, "status": d.status if d else "unknown", "latency_ms": d.latency_ms if d else None,
                       "segment": "lab", "is_simulated": True, "color": VLAN_COLORS.get(n["vlan"], "#22D3EE")})
-    live_positions = {"GW": (12, 14), "HOST": (12, 40), "DC1": (30, 26)}
+    live_positions = {"GW": (11, 14), "HOST": (15, 46), "DC1": (11, 80)}
     live_nodes = [d for d in by_node.values() if d.monitor_mode == "live"]
-    extra_y = 60
+    extra_y = 30
     for d in live_nodes:
-        x, y = live_positions.get(d.node_id, (6, extra_y))
+        x, y = live_positions.get(d.node_id, (24, extra_y))
         if d.node_id not in live_positions:
-            extra_y = min(extra_y + 10, 70)
+            extra_y = min(extra_y + 9, 88)
         nodes.append({"node_id": d.node_id, "name": d.name, "device_type": d.device_type, "model": d.model, "ip": d.ip_address,
                       "vlan": None, "x": x, "y": y, "status": d.status, "latency_ms": d.latency_ms, "segment": "vmware",
                       "is_simulated": False, "color": "#FB7185" if d.status == "down" else "#E2E8F0"})
