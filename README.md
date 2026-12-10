@@ -53,6 +53,8 @@ Every action needs approval (`response:approve`). Auto-execution is **off by def
 | Auditor | read-only |
 
 ## Install & run on Ubuntu
+**Everyday use:** double-click the **NEXUS SENTINEL** icon on the desktop (or find it in the app menu). It runs `scripts/open-sentinel.sh`, which starts the app if needed and opens http://localhost:4173.
+
 ```bash
 ./scripts/install-ubuntu.sh          # apt when sudo is available, otherwise user-local uv + Node 22 (no root needed)
 ./scripts/start.sh                   # production: UI http://<vm-ip>:4173, API 127.0.0.1:8000
