@@ -2,7 +2,7 @@
 
 **Part 2** of the SNA semester project. It is built on **[NEXUS AD MANAGER (Part 1)](https://github.com/husnain-831/Nexus-AD-Manager)**: all Part 1 features (Samba AD user/group/OU/computer management, password policy, GPOs, Zero Trust MFA/devices/policies, Cisco lab) are kept and run inside the new console. The Part 1 repository was only read and was never modified.
 
-Original requirements: [`docs/PART2_REQUIREMENTS.md`](docs/PART2_REQUIREMENTS.md)
+Original requirements: [`docs/PART2_REQUIREMENTS.md`](docs/PART2_REQUIREMENTS.md) · Presentation: [`docs/presentation/`](docs/presentation/) (PowerPoint + PDF)
 
 ## Stack
 | Layer | Technology |
