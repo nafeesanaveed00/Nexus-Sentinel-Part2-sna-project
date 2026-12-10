@@ -36,7 +36,7 @@ BUILD="$(mktemp -d)"
 cat >"$BUILD/Dockerfile" <<'DOCKER'
 FROM ubuntu:24.04
 ENV DEBIAN_FRONTEND=noninteractive
-RUN apt-get update && apt-get install -y --no-install-recommends samba krb5-user winbind smbclient ldb-tools ca-certificates \
+RUN apt-get update && apt-get install -y --no-install-recommends samba samba-ad-dc samba-ad-provision krb5-user winbind smbclient ldb-tools ca-certificates \
     && rm -rf /var/lib/apt/lists/* && mv /etc/samba/smb.conf /etc/samba/smb.conf.dist
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
@@ -86,13 +86,16 @@ docker run -d --name "$NAME" --hostname dc1 --privileged --restart unless-stoppe
   -p 127.0.0.1:53:53/tcp -p 127.0.0.1:53:53/udp -p 127.0.0.1:88:88 -p 127.0.0.1:389:389 -p 127.0.0.1:445:445 -p 127.0.0.1:636:636 \
   "$IMAGE" >/dev/null
 
-echo -n "==> Waiting for LDAPS"
+# Docker's port proxy accepts connections even if Samba is down, so query RootDSE inside the container.
+dc_ready() { docker exec "$NAME" ldbsearch -H ldap://127.0.0.1 -s base -b "" defaultNamingContext 2>/dev/null | grep -q "defaultNamingContext: DC=corp"; }
+echo -n "==> Waiting for the domain controller"
 for _ in $(seq 1 90); do
-  (echo >/dev/tcp/127.0.0.1/636) 2>/dev/null && break
+  dc_ready && break
+  [[ "$(docker inspect -f '{{.State.Restarting}}' "$NAME")" == "true" ]] && { echo; docker logs --tail 15 "$NAME"; echo "DC failed to start."; exit 1; }
   echo -n "."; sleep 2
 done
 echo
-(echo >/dev/tcp/127.0.0.1/636) 2>/dev/null || { echo "DC did not start; see: sudo docker logs $NAME"; exit 1; }
+dc_ready || { echo "DC did not start; see: sudo docker logs $NAME"; exit 1; }
 
 if [[ -n "$ADMIN_PASS" ]]; then
   echo "==> Connecting NEXUS SENTINEL to the DC (Live mode, LDAPS)"

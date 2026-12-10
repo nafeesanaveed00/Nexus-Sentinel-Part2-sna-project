@@ -171,7 +171,8 @@ class SambaADClient:
                 auto_bind=False,
                 receive_timeout=self.settings.timeout_seconds,
             )
-            if not conn.open():
+            conn.open()  # ldap3's open() returns None; check the socket state instead
+            if conn.closed:
                 raise ADConnectionError(f"Unable to open TCP connection to {self.settings.dc_host}.")
             if not self.settings.use_ldaps and self.settings.use_starttls:
                 if not conn.start_tls():
@@ -193,21 +194,18 @@ class SambaADClient:
         conn = self._connect(get_info=ALL)
         try:
             latency_ms = round((time.perf_counter() - started) * 1000, 1)
-            conn.search(
-                search_base="",
-                search_filter="(objectClass=*)",
-                search_scope=BASE,
-                attributes=[
-                    "defaultNamingContext",
-                    "dnsHostName",
-                    "domainFunctionality",
-                    "forestFunctionality",
-                    "serverName",
-                    "supportedLDAPVersion",
-                    "supportedSASLMechanisms",
-                ],
-            )
-            root = conn.entries[0] if conn.entries else None
+            # RootDSE is already read by get_info=ALL; a schema-checked search would reject its operational attributes.
+            raw = (conn.server.info.other if conn.server.info else {}) or {}
+
+            class _Root:
+                def __getitem__(self, k):
+                    v = raw.get(k) or []
+                    return type("A", (), {"value": v[0] if v else None, "values": list(v)})()
+
+                def __contains__(self, k):
+                    return k in raw
+
+            root = _Root() if raw else None
             return {
                 "connected": True,
                 "latency_ms": latency_ms,
